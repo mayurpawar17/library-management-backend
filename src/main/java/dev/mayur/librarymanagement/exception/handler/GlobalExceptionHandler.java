@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
-import java.nio.file.AccessDeniedException;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,15 +45,7 @@ public class GlobalExceptionHandler {
         return Map.of("error", "Duplicate book not allowed");
     }
 
-    //handle security exceptions (403)
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
-        ApiResponse<Void> response = ApiResponse.error(
-                "Access Denied: " + ex.getMessage(),
-                "AUTH_FORBIDDEN"
-        );
-        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
-    }
+
 }
 
 

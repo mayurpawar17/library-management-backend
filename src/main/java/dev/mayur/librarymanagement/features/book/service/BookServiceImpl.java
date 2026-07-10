@@ -1,6 +1,5 @@
 package dev.mayur.librarymanagement.features.book.service;
 
-
 import dev.mayur.librarymanagement.core.mapper.BookMapper;
 import dev.mayur.librarymanagement.exception.book.BookAlreadyDeletedException;
 import dev.mayur.librarymanagement.exception.book.BookDeletionException;
@@ -8,8 +7,8 @@ import dev.mayur.librarymanagement.exception.book.BookNotFoundException;
 import dev.mayur.librarymanagement.exception.book.DuplicateBookException;
 import dev.mayur.librarymanagement.exception.category.CategoryNotFoundException;
 import dev.mayur.librarymanagement.exception.common.InvalidInputException;
-import dev.mayur.librarymanagement.features.book.dto.BookRequest;
-import dev.mayur.librarymanagement.features.book.dto.BookResponse;
+import dev.mayur.librarymanagement.features.book.dto.BookRequestDTO;
+import dev.mayur.librarymanagement.features.book.dto.BookResponseDTO;
 import dev.mayur.librarymanagement.features.book.entity.Book;
 import dev.mayur.librarymanagement.features.book.repository.BookRepository;
 import dev.mayur.librarymanagement.features.category.entity.Category;
@@ -36,22 +35,23 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public BookResponse createBook(BookRequest bookRequest) {
+    public BookResponseDTO createBook(BookRequestDTO bookRequest) {
         // 1. Find the category first
-        Category category = categoryRepository.findById(bookRequest.getCategoryId()).orElseThrow(() -> new RuntimeException("Category not found"));
+        Category category = categoryRepository.findById(bookRequest.categoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        boolean exists = bookRepository.existsByTitleAndAuthor(bookRequest.getTitle(), bookRequest.getAuthor());
+        boolean exists = bookRepository.existsByTitleAndAuthor(bookRequest.title(), bookRequest.author());
 
         if (exists) {
-            throw new DuplicateBookException(bookRequest.getTitle(), bookRequest.getAuthor());
+            throw new DuplicateBookException(bookRequest.title(), bookRequest.author());
         }
 
         // Create a new Entity instance
         Book book = new Book();
-        book.setTitle(bookRequest.getTitle());
-        book.setAuthor(bookRequest.getAuthor());
-        book.setPrice(bookRequest.getPrice());
-        book.setIsbn(bookRequest.getIsbn());
+        book.setTitle(bookRequest.title());
+        book.setAuthor(bookRequest.author());
+        book.setPrice(bookRequest.price());
+        book.setIsbn(bookRequest.isbn());
         book.setDeletedAt(null);
         book.setCreatedAt(LocalDateTime.now());
         book.setUpdatedAt(LocalDateTime.now());
@@ -61,7 +61,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public BookResponse getBookById(Long id) {
+    public BookResponseDTO getBookById(Long id) {
         if (id == null || id <= 0) {
             throw new InvalidInputException("Book ID must be a positive number, received: " + id);
         }
@@ -70,8 +70,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public Page<BookResponse> getAllBooks(int page, int size) {
-
+    public Page<BookResponseDTO> getAllBooks(int page, int size) {
         // InvalidInputException → 400
         // Guards invalid pagination params before DB query
         if (page < 0) {
@@ -81,15 +80,12 @@ public class BookServiceImpl implements BookService {
             throw new InvalidInputException("Page size must be between 1 and 100, received: " + size);
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        Page<Book> bookPage;
-        bookPage = bookRepository.findByDeletedAtIsNull(pageable);
-//        return bookMapper.toResponseList(bookPage);
+        Page<Book> bookPage = bookRepository.findByDeletedAtIsNull(pageable);
         return bookPage.map(bookMapper::toResponse);
     }
 
-
     @Override
-    public BookResponse updateBook(Long id, BookRequest bookRequest) {
+    public BookResponseDTO updateBook(Long id, BookRequestDTO bookRequest) {
         // InvalidInputException → 400
         if (id == null || id <= 0) {
             throw new InvalidInputException("Book ID must be a positive number, received: " + id);
@@ -98,13 +94,14 @@ public class BookServiceImpl implements BookService {
         Book existingBook = bookRepository.findById(id).orElseThrow(() -> new BookNotFoundException(id));
 
         // 2. Update the fields
-        existingBook.setTitle(bookRequest.getTitle());
-        existingBook.setAuthor(bookRequest.getAuthor());
-        existingBook.setPrice(bookRequest.getPrice());
-        existingBook.setIsbn(bookRequest.getIsbn());
+        existingBook.setTitle(bookRequest.title());
+        existingBook.setAuthor(bookRequest.author());
+        existingBook.setPrice(bookRequest.price());
+        existingBook.setIsbn(bookRequest.isbn());
         existingBook.setUpdatedAt(LocalDateTime.now());
 
-        Category category = categoryRepository.findById(bookRequest.getCategoryId()).orElseThrow(() -> new CategoryNotFoundException(bookRequest.getCategoryId()));
+        Category category = categoryRepository.findById(bookRequest.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException(bookRequest.categoryId()));
         existingBook.setCategory(category);
 
         bookRepository.save(existingBook);
@@ -123,6 +120,7 @@ public class BookServiceImpl implements BookService {
         bookRepository.save(book);
     }
 
+    @Override
     public void restoreBook(Long id) {
         Book book = bookRepository.findByIdIncludingDeleted(id).orElseThrow(() -> new BookNotFoundException(id));
 
@@ -133,6 +131,4 @@ public class BookServiceImpl implements BookService {
         book.setDeletedAt(null);
         bookRepository.save(book);
     }
-
-
 }

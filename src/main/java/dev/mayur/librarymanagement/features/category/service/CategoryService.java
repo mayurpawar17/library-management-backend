@@ -1,14 +1,14 @@
 package dev.mayur.librarymanagement.features.category.service;
 
-import dev.mayur.librarymanagement.features.category.dto.CategoryRequest;
-import dev.mayur.librarymanagement.features.category.dto.CategoryResponse;
+import dev.mayur.librarymanagement.features.category.dto.CategoryRequestDTO;
+import dev.mayur.librarymanagement.features.category.dto.CategoryResponseDTO;
 
 import java.util.List;
 
 public interface CategoryService {
-    CategoryResponse createCategory(CategoryRequest request);
-    List<CategoryResponse> getAllCategories();
-    CategoryResponse getCategoryById(Long id);
-    CategoryResponse updateCategory(Long id, CategoryRequest request);
+    CategoryResponseDTO createCategory(CategoryRequestDTO request);
+    List<CategoryResponseDTO> getAllCategories();
+    CategoryResponseDTO getCategoryById(Long id);
+    CategoryResponseDTO updateCategory(Long id, CategoryRequestDTO request);
     void deleteCategory(Long id);
 }

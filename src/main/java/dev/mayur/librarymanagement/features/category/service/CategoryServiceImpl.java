@@ -1,8 +1,8 @@
 package dev.mayur.librarymanagement.features.category.service;
 
 import dev.mayur.librarymanagement.core.mapper.CategoryMapper;
-import dev.mayur.librarymanagement.features.category.dto.CategoryRequest;
-import dev.mayur.librarymanagement.features.category.dto.CategoryResponse;
+import dev.mayur.librarymanagement.features.category.dto.CategoryRequestDTO;
+import dev.mayur.librarymanagement.features.category.dto.CategoryResponseDTO;
 import dev.mayur.librarymanagement.features.category.entity.Category;
 import dev.mayur.librarymanagement.features.category.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryResponse createCategory(CategoryRequest request) {
+    public CategoryResponseDTO createCategory(CategoryRequestDTO request) {
         Category category = new Category();
         category.setName(request.name());
         Category saved = categoryRepository.save(category);
@@ -28,19 +28,19 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<CategoryResponse> getAllCategories() {
+    public List<CategoryResponseDTO> getAllCategories() {
         List<Category> categories = categoryRepository.findAll();
         return categoryMapper.toResponseList(categories);
     }
 
     @Override
-    public CategoryResponse getCategoryById(Long id) {
+    public CategoryResponseDTO getCategoryById(Long id) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
         return categoryMapper.toResponse(category);
     }
 
     @Override
-    public CategoryResponse updateCategory(Long id, CategoryRequest request) {
+    public CategoryResponseDTO updateCategory(Long id, CategoryRequestDTO request) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
         category.setName(request.name());
         return categoryMapper.toResponse(categoryRepository.save(category));
@@ -53,5 +53,4 @@ public class CategoryServiceImpl implements CategoryService {
         }
         categoryRepository.deleteById(id);
     }
-
 }

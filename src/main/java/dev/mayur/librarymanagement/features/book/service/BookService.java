@@ -1,20 +1,17 @@
 package dev.mayur.librarymanagement.features.book.service;
 
-import dev.mayur.librarymanagement.features.book.dto.BookRequest;
-import dev.mayur.librarymanagement.features.book.dto.BookResponse;
+import dev.mayur.librarymanagement.features.book.dto.BookRequestDTO;
+import dev.mayur.librarymanagement.features.book.dto.BookResponseDTO;
 import org.springframework.data.domain.Page;
 
-import java.util.List;
-
 public interface BookService {
-    BookResponse getBookById(Long id);
+    BookResponseDTO getBookById(Long id);
 
-    BookResponse createBook(BookRequest request);
+    BookResponseDTO createBook(BookRequestDTO request);
 
-    Page<BookResponse> getAllBooks(int page,
-                                   int size);
+    Page<BookResponseDTO> getAllBooks(int page, int size);
 
-    BookResponse updateBook(Long id, BookRequest request);
+    BookResponseDTO updateBook(Long id, BookRequestDTO request);
 
     void deleteBook(Long id);
 

@@ -30,7 +30,7 @@ public class BookController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Book created successfully", data));
     }
 
-    @GetMapping
+    @GetMapping("/public")
     @Transactional
     public ResponseEntity<ApiPaginationResponse<List<BookResponseDTO>>> getAllBooks(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         Page<BookResponseDTO> data = bookService.getAllBooks(page, size);
@@ -44,7 +44,7 @@ public class BookController {
         return ResponseEntity.status(HttpStatus.OK).body(ApiPaginationResponse.success("Books retrieved successfully", data.getContent(), pagination));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/admin/{id}")
     public ResponseEntity<ApiResponse<BookResponseDTO>> getBookById(@PathVariable Long id) {
         BookResponseDTO data = bookService.getBookById(id);
         return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("Book retrieved successfully", data));
